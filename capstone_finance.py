@@ -1,4 +1,5 @@
 import pandas as pd
+import matplotlib.pyplot as plt
 
 # ==========================================
 # MODULE 13: LOAD AND INSPECT RAW DATA
@@ -195,3 +196,255 @@ print(clean_df["Term Months"].min(), clean_df["Term Months"].max())
 
 print("\nCredit score range:")
 print(clean_df["Credit Score"].min(), clean_df["Credit Score"].max())
+
+# ==========================================
+# MODULE 16: BUSINESS QUESTION ANALYSIS
+# ==========================================
+
+# Load the cleaned dataset
+analysis_df = pd.read_csv("data/cleaned_finance.csv")
+
+print("\n--- BUSINESS QUESTION ANALYSIS ---")
+print("Analysis dataset shape:", analysis_df.shape)
+
+print("\nAnalysis dataset columns:")
+print(analysis_df.columns.tolist())
+
+print("\nAnalysis dataset preview:")
+print(analysis_df.head())
+# ==========================================
+# BUSINESS QUESTION 1
+# Credit Scores, Interest Rates, and Loan Performance
+# ==========================================
+
+# Compare average credit scores by loan status
+print("\n--- CREDIT SCORE BY LOAN STATUS ---")
+
+credit_by_status = analysis_df.groupby("Loan Status")[
+    "Credit Score"
+].agg(["count", "mean", "median"])
+
+print(credit_by_status)
+
+# Compare average interest rates by loan status
+print("\n--- INTEREST RATE BY LOAN STATUS ---")
+
+interest_by_status = analysis_df.groupby("Loan Status")[
+    "Interest Rate"
+].agg(["count", "mean", "median"])
+
+print(interest_by_status)
+
+# Examine the relationship between credit score and interest rate
+print("\n--- CREDIT SCORE AND INTEREST RATE CORRELATION ---")
+
+correlation = analysis_df[
+    ["Credit Score", "Interest Rate"]
+].corr()
+
+print(correlation)
+# Compare average credit scores by loan status
+credit_by_status["mean"].plot(
+    kind="bar",
+    title="Average Credit Score by Loan Status",
+    xlabel="Loan Status",
+    ylabel="Average Credit Score",
+    rot=0
+)
+
+plt.tight_layout()
+plt.savefig("charts/credit_score_by_status.png")
+plt.close()
+# Chart: Average interest rate by loan status
+interest_by_status["mean"].plot(
+    kind="bar",
+    title="Average Interest Rate by Loan Status",
+    xlabel="Loan Status",
+    ylabel="Average Interest Rate (%)",
+    rot=0
+)
+
+plt.tight_layout()
+plt.savefig("charts/interest_rate_by_status.png")
+plt.close()
+# ==========================================
+# BUSINESS QUESTION 2
+# Profitability and Loan Outcomes by Industry
+# ==========================================
+
+# Compare profitability across industries
+print("\n--- PROFITABILITY BY INDUSTRY ---")
+
+profit_by_industry = analysis_df.groupby("Industry")["Profit"].agg(
+    ["count", "mean", "median", "sum"]
+)
+
+print(profit_by_industry.sort_values("mean", ascending=False))
+
+# Compare loan outcomes across industries
+print("\n--- LOAN STATUS BY INDUSTRY ---")
+
+status_by_industry = pd.crosstab(
+    analysis_df["Industry"],
+    analysis_df["Loan Status"]
+)
+
+print(status_by_industry)
+# ==========================================
+# BUSINESS QUESTION 2
+# Profitability and Loan Outcomes by Industry
+# ==========================================
+
+# Compare profitability across industries
+print("\n--- PROFITABILITY BY INDUSTRY ---")
+
+profit_by_industry = analysis_df.groupby("Industry")["Profit"].agg(
+    ["count", "mean", "median", "sum"]
+)
+
+print(profit_by_industry.sort_values(
+    "mean", ascending=False
+).to_string())
+
+# Compare loan status counts across industries
+print("\n--- LOAN STATUS COUNTS BY INDUSTRY ---")
+
+status_by_industry = pd.crosstab(
+    analysis_df["Industry"],
+    analysis_df["Loan Status"]
+)
+
+print(status_by_industry.to_string())
+
+# Compare loan status percentages across industries
+print("\n--- LOAN STATUS PERCENTAGES BY INDUSTRY ---")
+
+status_percentages = pd.crosstab(
+    analysis_df["Industry"],
+    analysis_df["Loan Status"],
+    normalize="index"
+) * 100
+
+print(status_percentages.round(2).to_string())
+# Chart: Average profit by industry
+profit_by_industry["mean"].sort_values().plot(
+    kind="bar",
+    title="Average Loan Profit by Industry",
+    xlabel="Industry",
+    ylabel="Average Profit ($)",
+    rot=45
+)
+
+plt.tight_layout()
+plt.savefig("charts/profit_by_industry.png")
+plt.close()
+# Chart: Loan status percentages by industry
+status_percentages.plot(
+    kind="bar",
+    stacked=True,
+    title="Loan Status Distribution by Industry",
+    xlabel="Industry",
+    ylabel="Percentage of Loans",
+    rot=45
+)
+
+plt.legend(title="Loan Status", bbox_to_anchor=(1.05, 1))
+plt.tight_layout()
+plt.savefig("charts/loan_status_by_industry.png")
+plt.close()
+# ==========================================
+# BUSINESS QUESTION 3
+# Employee Count and Loan Performance
+# ==========================================
+
+print("\n--- EMPLOYEE COUNT SUMMARY ---")
+print(analysis_df["Employees"].describe())
+
+print("\n--- EMPLOYEE COUNT QUARTILES ---")
+print(analysis_df["Employees"].quantile([0, 0.25, 0.50, 0.75, 1]))
+
+print("\n--- MOST COMMON EMPLOYEE COUNTS ---")
+print(analysis_df["Employees"].value_counts().head(15))
+# Group businesses by employee count
+analysis_df["Employee Group"] = pd.cut(
+    analysis_df["Employees"],
+    bins=[-1, 5, 11, 23, float("inf")],
+    labels=["0-5", "6-11", "12-23", "24+"]
+)
+
+# Compare loan status percentages across employee groups
+print("\n--- LOAN STATUS BY EMPLOYEE GROUP ---")
+employee_status = pd.crosstab(
+    analysis_df["Employee Group"],
+    analysis_df["Loan Status"],
+    normalize="index"
+) * 100
+
+print(employee_status.round(2).to_string())
+
+# Compare default rates across employee groups
+print("\n--- DEFAULT RATE BY EMPLOYEE GROUP ---")
+default_rates = (
+    analysis_df.assign(
+        Defaulted=analysis_df["Loan Status"].eq("Default")
+    )
+    .groupby("Employee Group", observed=True)["Defaulted"]
+    .mean() * 100
+)
+
+print(default_rates.round(2).to_string())
+
+# Chart: Default rate by employee group
+default_rates.plot(
+    kind="bar",
+    title="Loan Default Rate by Business Size",
+    xlabel="Number of Employees",
+    ylabel="Default Rate (%)",
+    rot=0
+)
+
+plt.tight_layout()
+plt.savefig("charts/default_rate_by_employee_group.png")
+plt.close()
+# Divide credit scores into three groups
+analysis_df["Credit Score Group"] = pd.qcut(
+    analysis_df["Credit Score"],
+    q=3,
+    labels=["Lower", "Middle", "Upper"]
+)
+
+# Identify whether each loan defaulted
+analysis_df["Defaulted"] = (
+    analysis_df["Loan Status"] == "Default"
+)
+
+# Compare default rates by credit score and employee group
+print("\n--- DEFAULT RATES BY CREDIT SCORE AND EMPLOYEE GROUP ---")
+
+combined_analysis = (
+    analysis_df
+    .groupby(
+        ["Credit Score Group", "Employee Group"],
+        observed=True
+    )["Defaulted"]
+    .agg(["count", "mean"])
+)
+
+combined_analysis["mean"] = combined_analysis["mean"] * 100
+
+print(combined_analysis.round(2).to_string())
+# Chart: Default rates by credit score and employee group
+combined_chart = combined_analysis["mean"].unstack()
+
+combined_chart.plot(
+    kind="bar",
+    title="Default Rates by Credit Score and Employee Group",
+    xlabel="Credit Score Group",
+    ylabel="Default Rate (%)",
+    rot=0
+)
+
+plt.legend(title="Employee Group")
+plt.tight_layout()
+plt.savefig("charts/default_rate_by_credit_and_employee.png")
+plt.close()
