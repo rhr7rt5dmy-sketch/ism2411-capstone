@@ -1,0 +1,27 @@
+# Finance Capstone Report
+
+## Question 1: Credit Scores, Interest Rates, and Loan Performance
+
+Business Question: How are credit scores, interest rates, and loan performance related to one another?
+
+Defaulted loans show a clearly lower average credit score (659) and a higher average interest rate (11.41%) than current loans (score 692, rate 9.94%). The very strong negative correlation of –0.95 between credit score and interest rate confirms that lenders systematically charge higher rates to lower-scoring borrowers. Together these patterns indicate that credit score is used for risk-based pricing and that the same score also predicts loan performance: lower-score loans both carry higher rates and default more often.
+
+## Question 2: Profitability and Loan Outcomes Across Industries
+
+Business Question: How do profitability and loan outcomes differ across industries?
+
+Restaurants show much higher default rates and negative average lender profit mainly because of thin margins, high fixed costs, economic sensitivity, and weak collateral recovery, while technology businesses tend to have stronger margins, more flexible cost structures, and lower loss severity. Default rates are a major driver of the profitability gap, but they do not fully explain it—interest income, recovery rates, loan size, and servicing costs also matter.
+
+## Question 3: Employee Count and Loan Performance
+
+Business Question: Does the number of employees give useful additional information about loan performance beyond what the credit score already shows?
+
+Credit score is clearly the stronger predictor—default rates differ noticeably across score groups. Within those groups, employee count still shows some variation, which hints at a possible residual signal. However, because that employee-count pattern is inconsistent across the three groups, it does not appear to provide reliable additional information beyond credit score. Any marginal insight it offers is weak and not stable enough to treat as a consistent independent factor.
+
+## Overall Conclusion
+
+Credit score is the strongest and most reliable predictor of default risk, and lenders are already using it effectively through risk-based pricing—lower-score borrowers systematically receive higher rates and default more often.
+
+## Business Recommendation
+
+I would recommend that the lender keep credit score as the primary underwriting filter but add a clearer industry adjustment on top of it. Specifically, apply stricter minimum credit-score thresholds and higher risk-based rate premiums for high-risk industries such as restaurants, while allowing more flexibility for lower-risk industries such as technology. At the same time, stop giving material weight to employee count, since it does not provide consistent extra predictive power beyond the credit score. This change would better align approvals and pricing with the actual default and profitability patterns in the data
