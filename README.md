@@ -1,6 +1,6 @@
 # ISM2411 Finance Capstone Project
 
-**YouTube Presentation:** [Add your public YouTube video link here]
+**YouTube Presentation:** Placeholder
 
 ## Project Overview
 
