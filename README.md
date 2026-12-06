@@ -1,6 +1,6 @@
 # ISM2411 Finance Capstone Project
 
-**YouTube Presentation:** Placeholder
+**YouTube Presentation:** (https://studio.youtube.com/video/Zj3KOkz5NFI/edit?utm_source=chatgpt.com)
 
 ## Project Overview
 
